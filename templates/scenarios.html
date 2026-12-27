@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Emergency scenarios{% endblock %}
+{% block heading %}Emergency scenarios{% endblock %}
+{% block content %}
+<div class="page-head"><div><p>Hazards are placed by hand and change a copy of the building graph, never the building itself. FireSafe does not predict how fire or smoke spreads.</p></div>
+{% if user.can_edit_scenarios %}<button class="btn primary" id="new-scenario" type="button">{{ icon("plus") }} New scenario</button>{% endif %}</div>
+<div class="workbench">
+  <section class="panel"><header><h2>Scenarios</h2></header><div id="scenario-list"></div></section>
+  <div class="stack">
+    {% call plan("plan") %}{% endcall %}
+    <div class="step-text" id="place-hint" style="border-radius:8px" hidden></div>
+    <section class="panel"><header><h2>Effect on evacuation routes</h2><span class="small muted" id="impact-note"></span></header><div class="body flush" id="impact"></div></section>
+  </div>
+  <div class="stack side-right">
+    <section class="panel"><header><h2 id="s-name">Scenario</h2></header><div class="body stack" id="scenario-info"></div></section>
+    {% if user.can_edit_scenarios %}
+    <section class="panel"><header><h2>Add a hazard</h2></header><div class="body">
+      <form class="form-grid two" id="hazard-form">
+        <div class="field wide"><label for="h-type">Hazard type</label><select class="input" id="h-type" name="type">{% for key, label in hazard_types.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div>
+        <div class="field wide" data-for="fire smoke"><label for="h-place">Place it on</label><select class="input" id="h-place" name="place"><option value="item">A room, corridor or connection</option><option value="zone">A circular zone</option></select></div>
+        <div class="field"><label for="h-severity">Severity</label><select class="input" id="h-severity" name="severity">{% for key, label in severities.items() %}<option value="{{ key }}" {% if key == 3 %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="h-time">Starts after (s)</label><input class="input" id="h-time" name="activation_time" type="number" min="0" max="3600" value="0"></div>
+        <div class="field wide" data-zone><label for="h-radius">Zone radius (m)</label><input class="input" id="h-radius" name="radius" type="number" min="1" max="100" step="any" value="6"></div>
+        <div class="field wide" data-for="capacity_limit"><label for="h-capacity">New capacity (people per interval)</label><input class="input" id="h-capacity" name="capacity" type="number" min="1" max="1000" value="2"></div>
+        <p class="small muted wide" id="h-help"></p>
+        <button class="btn primary wide" id="place" type="submit">{{ icon("map-pin") }} Place on the plan</button>
+      </form>
+    </div></section>
+    {% endif %}
+    <section class="panel"><header><h2>Hazards</h2>{% if user.can_edit_scenarios %}<button class="btn compact danger" id="reset" type="button">{{ icon("rotate-ccw") }} Reset scenario</button>{% endif %}</header><ul class="list" id="hazards"></ul></section>
+  </div>
+</div>
+
+<dialog class="modal" id="scenario-dialog"><form>
+  <h2 id="sd-title">New scenario</h2><div class="notice bad" data-error hidden></div>
+  <div class="form-grid two">
+    <div class="field wide"><label for="sd-name">Name</label><input class="input" id="sd-name" name="name" maxlength="100" required></div>
+    <div class="field"><label for="sd-building">Building</label><select class="input" id="sd-building" name="building_id"></select></div>
+    <div class="field"><label for="sd-floor">Main floor</label><select class="input" id="sd-floor" name="floor_id"></select></div>
+    <div class="field wide"><label for="sd-type">Scenario type</label><select class="input" id="sd-type" name="type">{% for key, label in scenario_types.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="field wide"><label for="sd-desc">Description</label><textarea class="input" id="sd-desc" name="description" rows="3" maxlength="1000"></textarea></div>
+  </div>
+  <footer><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save scenario</button></footer>
+</form></dialog>
+<dialog class="modal" id="hazard-dialog"><form>
+  <h2>Edit hazard</h2><div class="notice bad" data-error hidden></div><p class="muted" id="hd-target"></p>
+  <div class="form-grid two">
+    <div class="field"><label for="hd-sev">Severity</label><select class="input" id="hd-sev" name="severity">{% for key, label in severities.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="hd-time">Starts after (s)</label><input class="input" id="hd-time" name="activation_time" type="number" min="0" max="3600" required></div>
+    <div class="field" id="hd-radius-field"><label for="hd-radius">Zone radius (m)</label><input class="input" id="hd-radius" name="radius" type="number" min="0" max="100" step="any"></div>
+    <div class="field" id="hd-cap-field"><label for="hd-cap">Capacity limit</label><input class="input" id="hd-cap" name="capacity" type="number" min="1" max="1000"></div>
+  </div>
+  <footer><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save hazard</button></footer>
+</form></dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/scenarios.js', v=asset_version) }}"></script>
+{% endblock %}

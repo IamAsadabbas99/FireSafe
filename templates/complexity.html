@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Complexity analysis{% endblock %}
+{% block heading %}Complexity analysis{% endblock %}
+{% block content %}
+<div class="page-head"><div><p>V is the number of nodes (rooms, corridors, staircases, exits, assembly points). E is the number of connections. An undirected connection appears twice in the adjacency list, hence the 2E below.</p></div></div>
+<section class="panel"><header><h2>Overview</h2></header><div class="body flush table-wrap"><table class="data">
+  <thead><tr><th>Algorithm</th><th>Finds</th><th>Data structure</th><th>Time</th><th>Space</th></tr></thead><tbody>
+  {% for a in info.values() %}<tr><td><strong>{{ a.name }}</strong></td><td>{{ a.purpose }}</td><td>{{ a.structure }}</td><td class="formula">{{ a.time }}</td><td class="formula">{{ a.space }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+<section class="panel"><header><h2>Step-by-step analysis</h2><div class="segmented" role="group" aria-label="Algorithm" id="tabs">{% for key, a in info.items() %}<button type="button" data-tab="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ a.short }}</button>{% endfor %}</div></header>
+{% for key, a in info.items() %}
+<div class="body" data-panel="{{ key }}" {% if not loop.first %}hidden{% endif %}>
+  <div class="grid cols-2" >
+    <div class="table-wrap"><table class="data"><thead><tr><th class="right">Line</th><th>Pseudocode</th><th>Cost once</th><th>Times executed</th></tr></thead><tbody>
+      {% for text, cost, times in a.lines %}<tr><td class="right">{{ loop.index }}</td><td class="formula" style="white-space:pre-wrap;font-size:13px">{{ text }}</td><td class="formula" style="font-size:13px">{{ cost }}</td><td class="formula" style="font-size:13px">{{ times }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="prose">
+      <h3>Adding it up</h3><p class="formula">{{ a.sum }}</p>
+      <h3 style="margin-top:14px">Space</h3><p>{{ a.space_detail }}</p>
+      <h3 style="margin-top:14px">Why it is correct</h3><p>{{ a.why_correct }}</p>
+      <h3 style="margin-top:14px">Effect of graph size</h3><p>{{ a.growth }}</p>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</section>
+
+<section class="panel"><header><h2>Theory against measurement</h2><button class="btn compact primary" id="measure" type="button">{{ icon("activity") }} Measure now</button></header>
+<div class="body stack">
+  <div class="prose"><p>If the analysis is right, the measured time divided by the predicted number of steps stays in the same range while the graph grows. The bold columns show that quotient. Small graphs vary more, because fixed start-up costs weigh more.</p></div>
+  <div id="measured" hidden class="stack">
+    <div class="table-wrap" id="ratio"></div>
+    <div class="grid cols-2">
+      <div><h3>Searches from a room to an exit: time per run</h3><div class="chart-box tall"><canvas id="m-time" role="img" aria-label="Search time against graph size"></canvas></div></div>
+      <div><h3>Edmonds-Karp: time per run</h3><div class="chart-box tall"><canvas id="m-flow" role="img" aria-label="Maximum flow time against graph size"></canvas></div></div>
+      <div><h3>Extra memory per run</h3><div class="chart-box tall"><canvas id="m-memory" role="img" aria-label="Memory against graph size"></canvas></div></div>
+      <div class="prose"><h3>How to read this</h3><ul>
+        <li>The table measures the worst case. The chart measures normal use, where a search stops as soon as it reaches the exit, so its lines are less regular.</li>
+        <li>O(VE²) assumes up to O(VE) augmenting paths. These networks need only a handful, so Edmonds-Karp grows almost linearly here. The bound is still correct, it is just far from reached.</li>
+        <li>A* has the same worst case as Dijkstra. It visits fewer nodes when the straight-line estimate points the right way, but each node also costs a heuristic calculation.</li>
+        <li>Memory is measured with <span class="formula">tracemalloc</span> and excludes the graph itself. The Edmonds-Karp figure includes its residual network.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/complexity.js', v=asset_version) }}"></script>
+{% endblock %}

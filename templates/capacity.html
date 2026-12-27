@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Capacity and bottlenecks{% endblock %}
+{% block heading %}Capacity and bottlenecks{% endblock %}
+{% block content %}
+<div class="page-head"><div><p>Edmonds-Karp calculates how many people per interval can leave at most, and which connections limit it.</p></div></div>
+<div class="notice">{{ icon("info") }}<div><strong>This is a rate, not an evacuation time.</strong> Maximum flow assumes that everybody is already spread perfectly over the building. Use the <a href="{{ url_for('simulations.index') }}">occupant simulation</a> to estimate time.</div></div>
+<div class="workbench right">
+  <div class="stack">
+    <section class="panel"><div class="body"><form class="controls" id="form">
+      <div class="field" style="flex-basis:260px"><label for="scenario">Scenario</label><select class="input" id="scenario"></select></div>
+      <div class="field"><label for="floor">People start in</label><select class="input" id="floor"></select></div>
+    </form></div></section>
+    <div>{% call plan("plan") %}{% endcall %}
+    <div class="plan-legend" style="border-radius:0 0 8px 8px;margin-top:-8px;padding-top:16px"><span><i style="background:#67aef5"></i>Carries flow (flow / capacity)</span><span><i style="background:#ff9d2e"></i>Bottleneck</span><span><i style="background:#ff5553"></i>Blocked</span><span><i style="background:#5d7fa8"></i>Unused</span></div></div>
+  </div>
+  <div class="stack side-right">
+    <section class="panel"><header><h2>Throughput</h2></header><div class="body stack" id="summary"></div></section>
+    <section class="panel"><header><h2>If only one floor is evacuated</h2></header><div class="body flush table-wrap" id="by-floor"></div></section>
+  </div>
+</div>
+<div class="grid cols-2">
+  <section class="panel"><header><h2>Exit utilization</h2></header><div class="body"><div class="chart-box"><canvas id="c-exits" role="img" aria-label="Utilization per exit"></canvas></div><div id="exit-table"></div></div></section>
+  <section class="panel"><header><h2>Restricted and cut off</h2></header><div class="body stack" id="restricted"></div></section>
+</div>
+<section class="panel"><header><h2>All connections</h2><span class="small muted" id="edge-note"></span></header><div class="body flush table-wrap scroll" id="edges"></div></section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/capacity.js', v=asset_version) }}"></script>
+{% endblock %}

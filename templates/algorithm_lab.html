@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Algorithm laboratory{% endblock %}
+{% block heading %}Algorithm laboratory{% endblock %}
+{% block content %}
+<div class="workbench">
+  <div class="stack">
+    <section class="panel"><header><h2>Setup</h2></header><div class="body"><form class="form-grid" id="lab-form">
+      <div class="field"><label for="algorithm">Algorithm</label><select class="input" id="algorithm">
+        <option value="bfs">Breadth-First Search (BFS)</option><option value="dijkstra">Dijkstra</option><option value="astar">A* Search</option><option value="edmonds_karp">Edmonds-Karp (max flow)</option></select></div>
+      <div class="field"><label for="scenario">Scenario</label><select class="input" id="scenario"></select></div>
+      <div class="field"><label for="start">Starting location</label><select class="input" id="start"></select></div>
+      <div class="field"><label for="goal">Exit</label><select class="input" id="goal"></select></div>
+      <div class="field" data-weighted><label for="mode">Edge weight</label><select class="input" id="mode"><option value="time">Travel time (s)</option><option value="distance">Distance (m)</option><option value="safety">Travel time with smoke penalty</option></select></div>
+      <div class="field" data-astar><label for="heuristic">Heuristic h(n)</label><select class="input" id="heuristic"><option value="euclidean">Straight line (admissible)</option><option value="manhattan">Manhattan (admissible)</option><option value="zero">Zero (same as Dijkstra)</option><option value="weighted">2 × straight line (not admissible)</option></select></div>
+      <label class="check"><input type="checkbox" id="accessible"> Step-free routes only</label>
+      <button class="btn go" id="run" type="submit">{{ icon("play") }} Run algorithm</button>
+      <button class="btn" id="example" type="button">Show where BFS and Dijkstra differ</button>
+    </form></div></section>
+    <section class="panel"><header><h2>Runs on this query</h2></header><div class="body flush" id="history"><p class="small muted" style="padding:14px 16px">Run several algorithms to compare them on the same graph.</p></div></section>
+  </div>
+  <div class="stack">
+    <div>
+      <div class="lab" id="lab-plan">{% call plan("plan") %}{% endcall %}</div>
+      <div class="step-text" id="step-text" aria-live="off">Choose an algorithm and press Run.</div>
+      <div class="playbar">
+        <button class="btn go" id="play" type="button" disabled>{{ icon("play") }} Play</button>
+        <button class="btn" id="step" type="button" disabled>{{ icon("step-forward") }} Step</button>
+        <button class="btn" id="reset" type="button" disabled>{{ icon("rotate-ccw") }} Reset</button>
+        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Step" disabled>
+        <span class="num small" id="counter">0 / 0</span>
+        <select class="input tight" id="speed" aria-label="Speed"><option value="700">Slow</option><option value="280" selected>Normal</option><option value="90">Fast</option></select>
+      </div>
+      <div class="plan-legend" style="border-radius:0 0 8px 8px" id="legend"></div>
+    </div>
+    <section class="panel"><header><h2>Dry run</h2><span class="small muted">One row per expanded node</span></header><div class="body flush table-wrap scroll" id="dry-run">{{ "" }}</div></section>
+  </div>
+  <div class="stack side-right">
+    <section class="panel"><header><h2>Result</h2></header><div class="body" id="stats"><p class="small muted">Statistics appear here after a run.</p></div></section>
+    <section class="panel"><header><h2 id="structure-title">Queue</h2></header><div class="body"><div class="frontier" id="frontier"></div></div></section>
+    <section class="panel"><header><h2>Pseudocode</h2></header><ol class="pseudo" id="pseudo"></ol></section>
+  </div>
+</div>
+<script type="application/json" id="algorithm-info">{{ info|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/algorithm_visualizer.js', v=asset_version) }}"></script>
+{% endblock %}

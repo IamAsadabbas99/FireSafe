@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}{{ building.name }}{% endblock %}
+{% block heading %}{{ building.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p>{% if can_edit %}Place components on the grid, connect them, then save. The plan is converted into the graph all algorithms use.{% else %}You can look at this plan. Only administrators can change it.{% endif %}</p></div>
+  <div class="btn-row">
+    {% if can_edit %}
+    <button class="btn icon" id="undo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>{{ icon("undo-2") }}</button>
+    <button class="btn icon" id="redo" type="button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>{{ icon("redo-2") }}</button>
+    <button class="btn" id="reload" type="button">{{ icon("refresh-cw") }} Reload saved</button>
+    <button class="btn go" id="save" type="button">{{ icon("save") }} Save layout</button>
+    {% endif %}
+  </div>
+</div>
+<div class="workbench" id="editor" data-building="{{ building.id }}" data-edit="{{ 1 if can_edit else 0 }}">
+  <div class="stack">
+    {% if can_edit %}
+    <section class="panel"><header><h2>Tools</h2></header><div class="body"><div class="tool-grid" id="tools">
+      <button type="button" data-tool="select" aria-pressed="true">{{ icon("mouse-pointer-2") }} Select, move</button>
+      <button type="button" data-tool="connect" aria-pressed="false">{{ icon("link") }} Connect</button>
+      <button type="button" data-tool="room" aria-pressed="false">{{ icon("square") }} Room</button>
+      <button type="button" data-tool="corridor" aria-pressed="false">{{ icon("route") }} Corridor</button>
+      <button type="button" data-tool="stair" aria-pressed="false">{{ icon("arrow-up-down") }} Staircase</button>
+      <button type="button" data-tool="exit" aria-pressed="false">{{ icon("door-open") }} Exit</button>
+      <button type="button" data-tool="assembly" aria-pressed="false">{{ icon("users") }} Assembly</button>
+      <button type="button" data-tool="hazard_area" aria-pressed="false">{{ icon("biohazard") }} Hazard area</button>
+      <button type="button" data-tool="delete" aria-pressed="false">{{ icon("trash-2") }} Delete</button>
+    </div><p class="small muted" id="tool-hint" style="margin-top:11px"></p></div></section>
+    {% endif %}
+    <section class="panel"><header><h2>Floors</h2>{% if can_edit %}<button class="btn compact" id="add-floor" type="button">{{ icon("plus") }} Add</button>{% endif %}</header><ul class="list" id="floors"></ul></section>
+  </div>
+  <div class="stack">
+    {% call plan("plan") %}{% endcall %}
+    <div id="warnings"></div>
+  </div>
+  <div class="stack side-right">
+    <section class="panel"><header><h2 id="prop-title">Properties</h2></header><div class="body" id="properties"></div></section>
+    <section class="panel"><header><h2>Generated graph</h2></header><div class="body"><dl class="mini-stats" id="graph-info"></dl></div></section>
+  </div>
+</div>
+<dialog class="modal" id="floor-dialog"><form>
+  <h2>Floor</h2><div class="notice bad" data-error hidden></div>
+  <div class="form-grid two">
+    <div class="field wide"><label for="f-name">Name</label><input class="input" id="f-name" name="name" maxlength="60" required></div>
+    <div class="field"><label for="f-width">Width in metres</label><input class="input" id="f-width" name="width" type="number" min="10" max="300" step="any" required></div>
+    <div class="field"><label for="f-height">Depth in metres</label><input class="input" id="f-height" name="height" type="number" min="10" max="300" step="any" required></div>
+  </div>
+  <footer><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save floor</button></footer>
+</form></dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/floor_editor.js', v=asset_version) }}"></script>
+{% endblock %}

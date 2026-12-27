@@ -1,0 +1,10 @@
+{% extends "base.html" if user else "auth_base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% macro message_box() %}
+<div class="panel"><div class="empty">{{ icon("triangle-alert") }}<h2>{{ title }}</h2><p>{{ message }}</p>
+<a class="btn" href="{{ url_for('dashboard.index') }}">Go to the dashboard</a></div></div>
+{% endmacro %}
+{% block content %}{{ message_box() }}{% endblock %}
+{% block form %}{{ message_box() }}{% endblock %}

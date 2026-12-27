@@ -1,0 +1,24 @@
+{% extends "auth_base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Create account{% endblock %}
+{% block form %}
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h1>Create an account</h1>
+  <p class="small muted">New accounts can view everything. A system administrator can give you editing rights.</p>
+  {% macro field(name, label, type="text", hint="", autocomplete="off") %}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <input class="input" id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') }}" autocomplete="{{ autocomplete }}" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %} required>
+    {% if errors.get(name) %}<span class="error-text" id="{{ name }}-error">{{ errors[name] }}</span>{% elif hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  </div>
+  {% endmacro %}
+  {{ field("full_name", "Full name", autocomplete="name") }}
+  {{ field("username", "Username", hint="3 to 40 letters, digits, dots or underscores", autocomplete="username") }}
+  {{ field("email", "Email", "email", autocomplete="email") }}
+  {{ field("password", "Password", "password", "At least 8 characters with a letter and a digit", "new-password") }}
+  {{ field("confirm", "Repeat password", "password", autocomplete="new-password") }}
+  <button class="btn primary">Create account</button>
+  <p class="small muted">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</form>
+{% endblock %}

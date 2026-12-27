@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Buildings{% endblock %}
+{% block heading %}Buildings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><p>Each building has its own floors, graph and emergency scenarios.</p></div>
+  {% if user.can_edit_buildings %}
+  <div class="btn-row">
+    <button class="btn" id="load-demo" type="button">{{ icon("download") }} Load Demo Building</button>
+    <button class="btn primary" id="new-building" type="button">{{ icon("plus") }} New building</button>
+  </div>
+  {% endif %}
+</div>
+<section class="panel"><div class="body flush table-wrap" id="list"></div></section>
+
+<dialog class="modal" id="building-dialog"><form>
+  <h2 id="dialog-title">New building</h2>
+  <div class="notice bad" data-error hidden></div>
+  <div class="form-grid two">
+    <div class="field wide"><label for="b-name">Name</label><input class="input" id="b-name" name="name" maxlength="100" required></div>
+    <div class="field"><label for="b-type">Type</label><select class="input" id="b-type" name="building_type">{% for t in building_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="b-address">Address</label><input class="input" id="b-address" name="address" maxlength="200"></div>
+    <div class="field wide"><label for="b-desc">Description</label><textarea class="input" id="b-desc" name="description" rows="2" maxlength="1000"></textarea></div>
+    <div class="field new-only"><label for="b-floors">Number of floors</label><input class="input" id="b-floors" name="floor_count" type="number" min="1" max="20" value="1"></div>
+    <div class="field new-only"><span class="label">Floor size in metres</span><div style="display:flex;gap:8px;align-items:center"><input class="input" name="width" type="number" min="10" max="300" step="any" value="60" aria-label="Width in metres"> × <input class="input" name="height" type="number" min="10" max="300" step="any" value="36" aria-label="Depth in metres"></div></div>
+  </div>
+  <footer><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save building</button></footer>
+</form></dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/buildings.js', v=asset_version) }}"></script>{% endblock %}

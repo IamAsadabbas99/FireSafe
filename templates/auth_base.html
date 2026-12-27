@@ -1,0 +1,33 @@
+{% from "macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · FireSafe</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
+</head>
+<body>
+<div class="auth">
+  <section class="auth-art">
+    <span class="brand">{{ icon("logo") }} FireSafe</span>
+    <h1>Plan the way out before you need it.</h1>
+    <p>Draw a building, place a fire, and see which routes, exits and staircases still work. Every route is calculated by algorithms you can watch step by step.</p>
+    <svg class="scene" viewBox="0 0 640 330" role="img" aria-label="Floor plan with an evacuation route that avoids a fire">
+      <rect class="fp-slab" x="10" y="20" width="620" height="290" rx="6"/>
+      <path class="fp-band" stroke-width="42" d="M70 165H570M70 60V165M570 60V165M70 60H570"/>
+      <g class="fp-shape"><rect x="112" y="85" width="96" height="58" rx="3"/><rect x="214" y="85" width="96" height="58" rx="3"/><rect x="316" y="85" width="112" height="58" rx="3"/><rect x="434" y="85" width="94" height="58" rx="3"/><rect x="60" y="188" width="130" height="104" rx="3"/><rect x="196" y="188" width="118" height="104" rx="3"/><rect x="320" y="188" width="118" height="104" rx="3"/><rect x="444" y="188" width="136" height="104" rx="3"/></g>
+      <circle class="fp-zone fire" cx="318" cy="165" r="34"/>
+      <path class="fp-route" d="M255 240V165H70V60H570V165H606"/><path class="fp-route-flow" d="M255 240V165H70V60H570V165H606"/>
+      <circle cx="318" cy="165" r="17" fill="#d3302f" stroke="#fff" stroke-width="2"/><use href="{{ url_for('static', filename='images/icons.svg') }}#flame" x="307" y="154" width="22" height="22" color="#fff"/>
+      <circle class="fp-dot s-current" cx="255" cy="240" r="8"/>
+      <use href="{{ url_for('static', filename='images/icons.svg') }}#exit-sign" x="592" y="149" width="32" height="32"/>
+    </svg>
+    <p class="small">Academic decision-support simulation. Not a certified life-safety system.</p>
+  </section>
+  <main class="auth-form">{% block form %}{% endblock %}</main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

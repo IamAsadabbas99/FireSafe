@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Route planner{% endblock %}
+{% block heading %}Route planner{% endblock %}
+{% block content %}
+<div class="page-head"><div><p>Compares every exit from one location. The nearest exit is not always the best one: smoke and queues count too.</p></div></div>
+<div class="workbench right">
+  <div class="stack">
+    <section class="panel"><div class="body"><form class="controls" id="planner-form">
+      <div class="field" style="flex-basis:260px"><label for="scenario">Scenario</label><select class="input" id="scenario"></select></div>
+      <div class="field"><label for="start">Starting location</label><select class="input" id="start"></select></div>
+      <div class="field" style="flex:0 1 110px"><label for="group">Group size</label><input class="input" id="group" type="number" min="1" max="1000" value="1" required></div>
+      <div class="field" style="flex:0 1 130px"><label for="algorithm">Algorithm</label><select class="input" id="algorithm"><option value="dijkstra">Dijkstra</option><option value="astar">A*</option><option value="bfs">BFS</option></select></div>
+      <label class="check" style="min-height:38px;align-items:center"><input type="checkbox" id="accessible"> Step-free only</label>
+    </form></div></section>
+    {% call plan("plan") %}{% endcall %}
+  </div>
+  <div class="stack side-right">
+    <section class="panel"><header><h2>Recommendation</h2></header><div class="body stack" id="recommendation"></div></section>
+    <section class="panel"><header><h2>All exits</h2></header><div class="body stack" id="options" style="gap:9px"></div></section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/planner.js', v=asset_version) }}"></script>
+{% endblock %}

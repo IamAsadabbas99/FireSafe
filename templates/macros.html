@@ -1,0 +1,15 @@
+{% macro icon(name, cls="") %}<svg class="ic {{ cls }}" aria-hidden="true"><use href="{{ url_for('static', filename='images/icons.svg') }}#{{ name }}"></use></svg>{% endmacro %}
+
+{% macro plan(id, legend=true, min_height=None) %}
+<div class="plan-panel" id="{{ id }}">
+  <div class="plan-bar">
+    <div class="segmented" data-floors role="group" aria-label="Visible floor"></div>
+    <span class="spacer"></span>
+    {{ caller() if caller else "" }}
+    <button class="btn icon compact" type="button" data-zoom="in" title="Zoom in" aria-label="Zoom in">{{ icon("zoom-in") }}</button>
+    <button class="btn icon compact" type="button" data-zoom="out" title="Zoom out" aria-label="Zoom out">{{ icon("zoom-out") }}</button>
+    <button class="btn icon compact" type="button" data-zoom="fit" title="Fit to view" aria-label="Fit to view">{{ icon("maximize") }}</button>
+  </div>
+  <div class="plan-host" data-host {% if min_height %}style="min-height:{{ min_height }}px"{% endif %}></div>
+</div>
+{% endmacro %}

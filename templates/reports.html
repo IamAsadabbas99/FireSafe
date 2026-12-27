@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<section class="panel"><header><h2>New PDF report</h2></header><div class="body"><form class="controls" id="report-form">
+  <div class="field" style="flex:1 1 420px"><label for="result">Simulation result</label><select class="input" id="result" required></select></div>
+  <button class="btn primary" id="create" type="submit">{{ icon("file-text") }} Generate report</button>
+</form><p class="small muted" style="margin-top:10px">Contains the scenario, graph, algorithms, results, charts, complexity analysis, testing outcomes and limitations.</p></div></section>
+<section class="panel"><header><h2>Generated reports</h2></header><div class="body flush table-wrap" id="list"></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/reports.js', v=asset_version) }}"></script>{% endblock %}

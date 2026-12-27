@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Results{% endblock %}
+{% block heading %}{{ "Simulation result " ~ result.id if result else "Results" }}{% endblock %}
+{% block content %}
+{% if not result %}
+<div class="page-head"><div><p>Every simulation is stored with its route, capacity and algorithm measurements.</p></div></div>
+<section class="panel"><div class="body flush table-wrap" id="list"></div></section>
+{% else %}
+<div id="detail" data-id="{{ result.id }}" class="grid">
+  <div class="btn-row"><a class="btn" href="{{ url_for('simulations.results') }}">{{ icon("clipboard-list") }} All results</a><button class="btn primary" id="make-report" type="button">{{ icon("file-text") }} Generate PDF report</button></div>
+  <dl class="stats" id="headline"></dl>
+  <div id="stranded"></div>
+  <div class="workbench right">
+    <div>
+      {% call plan("plan") %}{% endcall %}
+      <div class="playbar"><button class="btn go" id="play" type="button">{{ icon("play") }} Replay</button><span class="clock" id="clock">00:00</span><input type="range" id="scrub" min="0" max="0" step="0.1" value="0" aria-label="Simulation time"><select class="input tight" id="speed" aria-label="Playback speed"><option value="10">10×</option><option value="20" selected>20×</option><option value="40">40×</option></select></div>
+    </div>
+    <div class="stack side-right">
+      <section class="panel"><header><h2>Recommended route</h2></header><div class="body stack" id="route"></div></section>
+      <section class="panel"><header><h2>Configuration</h2></header><div class="body" id="config"></div></section>
+    </div>
+  </div>
+  <div class="grid cols-2">
+    <section class="panel"><header><h2>Evacuation curve</h2></header><div class="body"><div class="chart-box"><canvas id="c-progress" role="img" aria-label="Evacuated people over time"></canvas></div></div></section>
+    <section class="panel"><header><h2>People per exit</h2></header><div class="body"><div class="chart-box"><canvas id="c-exits" role="img" aria-label="People per exit"></canvas></div></div></section>
+  </div>
+  <section class="panel"><header><h2>Alternative routes</h2><span class="small muted" id="from"></span></header><div class="body flush table-wrap" id="alternatives"></div></section>
+  <div class="grid cols-2">
+    <section class="panel"><header><h2>Algorithms on this route</h2></header><div class="body flush table-wrap" id="algorithms"></div></section>
+    <section class="panel"><header><h2>Capacity and congestion</h2></header><div class="body stack" id="capacity"></div></section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if result %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/player.js', v=asset_version) }}"></script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/results.js', v=asset_version) }}"></script>
+{% endblock %}

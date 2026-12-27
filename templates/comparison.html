@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Algorithm comparison{% endblock %}
+{% block heading %}Algorithm comparison{% endblock %}
+{% block content %}
+<div class="page-head"><div><p>BFS, Dijkstra and A* answer the same question on the same graph. All times are measured on this computer with <span class="formula">time.perf_counter()</span>.</p></div></div>
+<section class="panel"><div class="body"><form class="controls" id="compare-form">
+  <div class="field" style="flex-basis:250px"><label for="scenario">Scenario</label><select class="input" id="scenario"></select></div>
+  <div class="field"><label for="start">Starting location</label><select class="input" id="start"></select></div>
+  <div class="field"><label for="goal">Destination</label><select class="input" id="goal"></select></div>
+  <div class="field"><label for="mode">Edge weight</label><select class="input" id="mode"><option value="time">Travel time (s)</option><option value="distance">Distance (m)</option><option value="safety">Travel time with smoke penalty</option></select></div>
+  <div class="field"><label for="heuristic">A* heuristic</label><select class="input" id="heuristic"><option value="euclidean">Straight line</option><option value="manhattan">Manhattan</option><option value="zero">Zero</option><option value="weighted">2 × straight line</option></select></div>
+  <button class="btn go" id="compare" type="submit">{{ icon("play") }} Compare</button>
+</form></div></section>
+<div id="results" class="grid" hidden>
+  <section class="panel"><header><h2>Same query, three algorithms</h2><span class="small muted" id="graph-size"></span></header><div class="body flush table-wrap" id="table"></div></section>
+  <div class="grid cols-3">
+    <section class="panel"><header><h2>Execution time</h2></header><div class="body"><div class="chart-box"><canvas id="c-time" role="img" aria-label="Execution time per algorithm"></canvas></div></div></section>
+    <section class="panel"><header><h2>Nodes explored</h2></header><div class="body"><div class="chart-box"><canvas id="c-nodes" role="img" aria-label="Nodes explored per algorithm"></canvas></div></div></section>
+    <section class="panel"><header><h2>Route cost</h2></header><div class="body"><div class="chart-box"><canvas id="c-cost" role="img" aria-label="Route cost per algorithm"></canvas></div></div></section>
+  </div>
+  <div class="grid cols-2">
+    <section class="panel"><header><h2>Why the results differ</h2></header><div class="body prose" id="explanation"></div></section>
+    <section class="panel"><header><h2>Independent check</h2><button class="btn compact" id="verify" type="button">{{ icon("check") }} Verify with NetworkX</button></header><div class="body flush" id="verification"><p class="small muted" style="padding:14px 16px">Compares our own results with the NetworkX library on this exact graph. NetworkX is used for nothing else.</p></div></section>
+  </div>
+</div>
+<section class="panel"><header><h2>Performance as the graph grows</h2><button class="btn compact primary" id="benchmark" type="button">{{ icon("activity") }} Run benchmark</button></header>
+  <div class="body"><p class="muted small" id="bench-note">Runs every algorithm on generated building graphs with 20, 50, 100, 200, 500 and 1,000 nodes. It takes a few seconds.</p>
+  <div id="bench" hidden>
+    <div class="grid cols-2" style="margin-top:14px">
+      <div><h3>Average execution time</h3><div class="chart-box tall"><canvas id="b-time" role="img" aria-label="Execution time against graph size"></canvas></div></div>
+      <div><h3>Nodes explored</h3><div class="chart-box tall"><canvas id="b-nodes" role="img" aria-label="Nodes explored against graph size"></canvas></div></div>
+    </div>
+    <details class="table-view" open><summary>Measurements as a table</summary><div class="table-wrap" id="b-table"></div></details>
+  </div></div></section>
+<section class="panel"><header><h2>Maximum flow is a different question</h2></header><div class="body prose"><p>Edmonds-Karp does not look for a route, so it is not compared with the three searches. It calculates how many people per interval the whole network can carry. See <a href="{{ url_for('algorithms.capacity') }}">Capacity</a> for that analysis.</p></div></section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/comparison.js', v=asset_version) }}"></script>
+{% endblock %}

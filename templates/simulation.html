@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Occupant simulation{% endblock %}
+{% block heading %}Occupant simulation{% endblock %}
+{% block content %}
+<div class="workbench">
+  <div class="stack">
+    <section class="panel"><header><h2>Run settings</h2></header><div class="body"><form class="form-grid" id="run-form">
+      <div class="field"><label for="scenario">Scenario</label><select class="input" id="scenario"></select></div>
+      <div class="field"><label for="strategy">Exit choice</label><select class="input" id="strategy">{% for key, label in strategies.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="algorithm">Routing algorithm</label><select class="input" id="algorithm"><option value="dijkstra">Dijkstra</option><option value="astar">A*</option><option value="bfs">BFS</option></select></div>
+      <div class="field"><label for="focus">Report the route from</label><select class="input" id="focus"></select></div>
+      <div class="form-grid two">
+        <div class="field"><label for="spread">Reaction spread (s)</label><input class="input" id="spread" type="number" min="0" max="600" value="20" required></div>
+        <div class="field"><label for="limit">Time limit (s)</label><input class="input" id="limit" type="number" min="60" max="7200" value="1800" required></div>
+      </div>
+      {% if user.can_edit_scenarios %}<button class="btn go" id="start" type="submit">{{ icon("play") }} Start simulation</button>
+      {% else %}<div class="notice">{{ icon("info") }}<div>Your role can view results but not start simulations.</div></div>{% endif %}
+    </form></div></section>
+    {% if user.can_edit_scenarios %}
+    <section class="panel"><header><h2>Distribute occupants</h2></header><div class="body"><form class="form-grid" id="distribute-form">
+      <div class="field"><label for="total">Total occupants</label><input class="input" id="total" name="total" type="number" min="1" max="{{ max_occupants }}" value="250" required><span class="hint">Placed in rooms according to their size</span></div>
+      <div class="form-grid two">{% for key, p in profiles.items() %}<div class="field"><label for="mix-{{ key }}">{{ {"standard": "Standard %", "reduced": "Reduced %", "wheelchair": "Wheelchair %", "assisted": "Assisted %"}[key] }}</label><input class="input" id="mix-{{ key }}" data-mix="{{ key }}" type="number" min="0" max="100" step="any" value="{{ {'standard': 92, 'reduced': 5, 'wheelchair': 1, 'assisted': 2}[key] }}" required></div>{% endfor %}</div>
+      <button class="btn" id="distribute" type="submit">{{ icon("users") }} Distribute</button>
+    </form></div></section>
+    {% endif %}
+  </div>
+  <div class="stack">
+    <div>
+      {% call plan("plan") %}{% endcall %}
+      <div class="step-text" id="status-text" role="status">Press Start to simulate this scenario.</div>
+      <div class="playbar">
+        <button class="btn go" id="play" type="button" disabled>{{ icon("play") }} Start</button>
+        <button class="btn" id="reset" type="button" disabled>{{ icon("rotate-ccw") }} Reset</button>
+        <span class="clock" id="clock">00:00</span>
+        <input type="range" id="scrub" min="0" max="0" step="0.1" value="0" aria-label="Simulation time" disabled>
+        <select class="input tight" id="speed" aria-label="Playback speed"><option value="5">5×</option><option value="10" selected>10×</option><option value="20">20×</option><option value="40">40×</option></select>
+      </div>
+      <div class="plan-legend" style="border-radius:0 0 8px 8px"><span><i style="background:#ffe08a;border-radius:50%"></i>Standard</span><span><i style="background:#ffb25c;border-radius:50%"></i>Reduced speed</span><span><i style="background:#8fd0ff;border-radius:50%"></i>Wheelchair</span><span><i style="background:#f3a6e0;border-radius:50%"></i>Assisted</span><span><i style="background:none;border:2px solid #ff5553;border-radius:50%"></i>Waiting</span><span><i style="background:#ff5553;border-radius:50%"></i>No route</span></div>
+    </div>
+    <div class="grid cols-2">
+      <section class="panel"><header><h2>Evacuation progress</h2></header><div class="body"><div class="chart-box"><canvas id="c-progress" role="img" aria-label="Evacuated, waiting and remaining people over time"></canvas></div></div></section>
+      <section class="panel"><header><h2>People per exit</h2></header><div class="body"><div class="chart-box"><canvas id="c-exits" role="img" aria-label="People per exit"></canvas></div></div></section>
+    </div>
+  </div>
+  <div class="stack side-right">
+    <section class="panel"><header><h2>Live figures</h2></header><div class="body stack">
+      <dl class="mini-stats num" id="live"></dl><div class="meter green"><i id="progress" style="width:0"></i></div></div></section>
+    <section class="panel"><header><h2>Congestion</h2></header><ul class="list" id="congestion"><li class="small muted">Queues appear here during the run.</li></ul></section>
+    <section class="panel" id="outcome" hidden><header><h2>Outcome</h2></header><div class="body stack" id="outcome-body"></div></section>
+  </div>
+</div>
+<section class="panel"><header><h2>Occupants by room</h2><span class="small muted" id="occupant-total"></span>{% if user.can_edit_scenarios %}<button class="btn compact" id="add-group" type="button">{{ icon("plus") }} Add group</button><button class="btn compact primary" id="save-groups" type="button" disabled>{{ icon("save") }} Save</button>{% endif %}</header>
+<div class="body flush table-wrap scroll" id="groups"></div></section>
+<div class="notice">{{ icon("info") }}<div>Walking speeds, delays and capacities are configurable assumptions, not validated human movement data. Crowding does not slow walking down here; it only causes queues.</div></div>
+<script type="application/json" id="profiles">{{ profiles|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/player.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/simulation.js', v=asset_version) }}"></script>
+{% endblock %}

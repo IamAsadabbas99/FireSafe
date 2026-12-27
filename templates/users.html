@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Users and roles{% endblock %}
+{% block heading %}Users and roles{% endblock %}
+{% block content %}
+<section class="panel"><div class="body flush table-wrap"><table class="data">
+  <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Access</th><th>Last sign-in</th></tr></thead><tbody id="users">
+  {% for u in users %}<tr data-id="{{ u.id }}"><td><strong>{{ u.full_name }}</strong>{% if u.id == user.id %} <span class="tag info">You</span>{% endif %}</td><td>{{ u.username }}</td><td>{{ u.email }}</td>
+    <td><select class="input tight" name="role" aria-label="Role of {{ u.full_name }}" {% if u.id == user.id %}disabled{% endif %}>{% for key, label in roles.items() %}<option value="{{ key }}" {% if key == u.role %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+    <td><label class="check"><input type="checkbox" name="is_active" {% if u.is_active %}checked{% endif %} {% if u.id == user.id %}disabled{% endif %}> Enabled</label></td>
+    <td class="small muted">{{ u.last_login.strftime("%d %b %Y") if u.last_login else "Never" }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel"><header><h2>What each role can do</h2></header><div class="body flush table-wrap"><table class="data">
+  <thead><tr><th>Role</th><th>View, plan routes, run algorithms</th><th>Edit scenarios, run simulations</th><th>Edit buildings</th><th>Manage users</th></tr></thead><tbody>
+  {% for label, rights in [("System Administrator", [1,1,1,1]), ("Building Administrator", [1,1,1,0]), ("Safety Officer", [1,1,0,0]), ("Viewer", [1,0,0,0])] %}
+  <tr><td><strong>{{ label }}</strong></td>{% for r in rights %}<td>{% if r %}<span class="tag ok">Yes</span>{% else %}<span class="muted">No</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/users.js', v=asset_version) }}"></script>{% endblock %}

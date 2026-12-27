@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, plan %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="btn-row">
+  {% if user.can_edit_scenarios %}<a class="btn go" href="{{ url_for('simulations.index') }}">{{ icon("play") }} Run a simulation</a>{% endif %}
+  <a class="btn" href="{{ url_for('scenarios.index') }}">{{ icon("siren") }} Open scenarios</a>
+  <a class="btn" href="{{ url_for('algorithms.lab') }}">{{ icon("flask-conical") }} Watch an algorithm</a>
+  <a class="btn" href="{{ url_for('scenarios.planner') }}">{{ icon("route") }} Find a route</a>
+  {% if user.can_edit_buildings %}<button class="btn" id="load-demo" type="button">{{ icon("building-2") }} Load Demo Building</button>{% endif %}
+</div>
+<div class="grid top-grid" id="top-grid">
+  {% call plan("active-plan", min_height=400) %}{% endcall %}
+  <section class="panel"><header><h2>Active scenario</h2></header><div class="body" id="active-body"></div></section>
+</div>
+<dl class="stats" id="stats-building"></dl>
+<dl class="stats" id="stats-people"></dl>
+<div class="grid cols-2">
+  <section class="panel"><header><h2>Average execution time</h2><span class="small muted" id="perf-runs"></span></header><div class="body"><div class="chart-box"><canvas id="chart-time" role="img" aria-label="Average execution time per algorithm"></canvas></div></div></section>
+  <section class="panel"><header><h2>Average nodes visited</h2><span class="small muted">per run</span></header><div class="body"><div class="chart-box"><canvas id="chart-nodes" role="img" aria-label="Average nodes visited per algorithm"></canvas></div></div></section>
+</div>
+<section class="panel"><header><h2>Recent simulations</h2><a class="btn compact" href="{{ url_for('simulations.results') }}">All results</a></header><div class="body flush table-wrap" id="recent-sims"></div></section>
+<div class="grid cols-3 start">
+  <section class="panel"><header><h2>Recent scenarios</h2></header><ul class="list" id="recent-scenarios"></ul></section>
+  <section class="panel"><header><h2>Recent buildings</h2></header><ul class="list" id="recent-buildings"></ul></section>
+  <section class="panel"><header><h2>Activity</h2></header><ul class="list" id="activity"></ul></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/plan.js', v=asset_version) }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js', v=asset_version) }}"></script>
+{% endblock %}
